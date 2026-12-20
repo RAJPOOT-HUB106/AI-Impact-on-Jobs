@@ -1,4 +1,4 @@
-```python
+
 # Step 1: Import required libraries
 import streamlit as st
 import pandas as pd
@@ -386,4 +386,4 @@ st.caption(
     "These scores are from the model evaluation "
     "performed in Google Colab."
 )
-```
+
