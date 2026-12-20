@@ -1,0 +1,19 @@
+{
+    "dataset": "Cleaned_AI_Jobs.csv",
+    "total_valid_rows": 4706,
+    "training_rows": 3764,
+    "testing_rows": 942,
+    "test_size": 0.2,
+    "random_state": 42,
+    "features": [
+        "Tasks",
+        "AI models",
+        "AI_Workload_Ratio",
+        "Domain"
+    ],
+    "target": "AI Impact",
+    "MAE": 9.889074309978769,
+    "MSE": 195.80603530620428,
+    "RMSE": 13.993070974814795,
+    "R2": 0.45984205298284186
+}

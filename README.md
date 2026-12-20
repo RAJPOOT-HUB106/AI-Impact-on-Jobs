@@ -112,3 +112,11 @@ These results come from separate model runs and should not be treated as a direc
 ## 11. Project Purpose
 
 This project demonstrates data cleaning, exploratory data analysis, machine learning, prediction, visualization, and interactive web application development.
+
+
+## 12. AI Tools Disclosure
+
+ChatGPT was used as an AI assistance tool to support code
+understanding, debugging, troubleshooting, and documentation.
+The project code was tested by the project team, and the team
+is responsible for verifying the implementation and results.
