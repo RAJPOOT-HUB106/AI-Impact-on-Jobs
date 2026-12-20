@@ -80,7 +80,15 @@ streamlit run app.py
 
 Open the local address displayed in the terminal to use the application.
 
-## 8. Run Automated Tests
+## 8. Dataset Source
+
+- **Dataset:** From Data Entry to CEO: The AI Job Threat Index
+- **Author:** Manav Gupta
+- **Platform:** Kaggle
+- **Dataset URL:** https://www.kaggle.com/datasets/manavgupta92/from-data-entry-to-ceo-the-ai-job-threat-index
+- **License:** CC0 (as listed on the original dataset page)
+
+## 9. Run Automated Tests
 
 Run the automated tests with:
 
@@ -90,7 +98,7 @@ python -m unittest -v test_app.py
 
 The tests check dataset availability, required columns, AI Impact values, and the existence of the trained model files.
 
-## 9. Model Evaluation
+## 10. Model Evaluation
 
 The current web application reports the following evaluation results:
 
@@ -101,6 +109,6 @@ A separately trained reusable pipeline was also tested and achieved an MAE of 9.
 
 These results come from separate model runs and should not be treated as a direct comparison unless both models are evaluated on the same test data.
 
-## 10. Project Purpose
+## 11. Project Purpose
 
 This project demonstrates data cleaning, exploratory data analysis, machine learning, prediction, visualization, and interactive web application development.
