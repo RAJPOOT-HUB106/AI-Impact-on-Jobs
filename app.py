@@ -1,9 +1,10 @@
+```python
 # Step 1: Import required libraries
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
-import pickle
 import numpy as np
+import joblib
 
 
 # Step 2: Set website page settings
@@ -35,13 +36,13 @@ try:
     if uploaded_file is not None:
         data = pd.read_csv(uploaded_file)
         st.success("Your CSV file was uploaded successfully.")
-
     else:
         data = pd.read_csv("Cleaned_AI_Jobs.csv")
         st.info("Using the default cleaned dataset.")
 
 except Exception as error:
     st.error("The CSV file could not be read.")
+    st.exception(error)
     st.stop()
 
 
@@ -74,7 +75,7 @@ if missing_columns:
 # Step 6: Convert important columns to numeric values
 try:
     data["AI Impact"] = pd.to_numeric(
-        data["AI Impact"].astype(str).str.replace("%", ""),
+        data["AI Impact"].astype(str).str.replace("%", "", regex=False),
         errors="coerce"
     )
 
@@ -88,14 +89,34 @@ try:
         errors="coerce"
     )
 
-except Exception:
+    # Handle infinite values if the column exists
+    if "AI_Workload_Ratio" in data.columns:
+        data["AI_Workload_Ratio"] = pd.to_numeric(
+            data["AI_Workload_Ratio"],
+            errors="coerce"
+        )
+
+        data["AI_Workload_Ratio"] = data[
+            "AI_Workload_Ratio"
+        ].replace([np.inf, -np.inf], np.nan)
+
+        ratio_median = data["AI_Workload_Ratio"].median()
+
+        if pd.notna(ratio_median):
+            data["AI_Workload_Ratio"] = data[
+                "AI_Workload_Ratio"
+            ].fillna(ratio_median)
+
+except Exception as error:
     st.error("Some dataset columns could not be converted.")
+    st.exception(error)
     st.stop()
 
 
 # Step 7: Remove rows with missing required values
 data = data.dropna(
     subset=[
+        "Job titles",
         "AI Impact",
         "Tasks",
         "AI models",
@@ -117,7 +138,7 @@ col1.metric("Total Rows", data.shape[0])
 col2.metric("Total Columns", data.shape[1])
 
 st.subheader("Dataset Preview")
-st.dataframe(data.head(10))
+st.dataframe(data.head(10), use_container_width=True)
 
 
 # Step 9: Add interactive domain filters
@@ -155,7 +176,6 @@ st.download_button(
 st.header("Data Analysis and Visualizations")
 
 if filtered_data.empty:
-
     st.warning("Please select at least one job domain.")
 
 else:
@@ -170,6 +190,7 @@ else:
     ax1.set_xlabel("AI Impact (%)")
     ax1.set_ylabel("Number of Jobs")
 
+    fig1.tight_layout()
     st.pyplot(fig1)
     plt.close(fig1)
 
@@ -211,6 +232,7 @@ else:
     ax3.set_xlabel("Number of Tasks")
     ax3.set_ylabel("AI Impact (%)")
 
+    fig3.tight_layout()
     st.pyplot(fig3)
     plt.close(fig3)
 
@@ -223,6 +245,7 @@ else:
     ax4.set_title("Distribution of AI Models")
     ax4.set_ylabel("Number of AI Models")
 
+    fig4.tight_layout()
     st.pyplot(fig4)
     plt.close(fig4)
 
@@ -234,7 +257,6 @@ else:
     ).corr()
 
     if not correlation.empty:
-
         fig5, ax5 = plt.subplots()
 
         heatmap = ax5.imshow(
@@ -256,7 +278,6 @@ else:
         )
 
         ax5.set_yticklabels(correlation.columns)
-
         ax5.set_title("Correlation Heatmap")
 
         fig5.tight_layout()
@@ -302,42 +323,44 @@ with st.form("prediction_form"):
 if predict_button:
 
     if ai_models == 0:
-
-        st.error(
-            "Please enter at least 1 AI Model."
-        )
+        st.error("Please enter at least 1 AI Model.")
 
     else:
-
         try:
+            # Load the saved model and its feature names
+            model = joblib.load("ai_impact_model.pkl")
+            model_features = joblib.load("model_features.pkl")
 
-            with open("ai_impact_model.pkl", "rb") as file:
-                model = pickle.load(file)
+            # Calculate the workload ratio
+            workload_ratio = tasks / ai_models
 
-            with open("model_features.pkl", "rb") as file:
-                model_features = pickle.load(file)
-
+            # Prepare prediction input
             input_data = pd.DataFrame({
                 "Tasks": [tasks],
                 "AI models": [ai_models],
+                "AI_Workload_Ratio": [workload_ratio],
                 "Domain": [selected_domain]
             })
 
+            # Encode the categorical Domain feature
             input_data = pd.get_dummies(
                 input_data,
                 columns=["Domain"]
             )
 
+            # Match the training feature names and order
             input_data = input_data.reindex(
-                columns=model_features,
+                columns=list(model_features),
                 fill_value=0
             )
 
+            # Make prediction
             prediction = model.predict(input_data)[0]
 
+            # Keep the prediction within 0–100
             prediction = max(
                 0,
-                min(100, prediction)
+                min(100, float(prediction))
             )
 
             st.success(
@@ -345,7 +368,6 @@ if predict_button:
             )
 
         except Exception as error:
-
             st.error(
                 "Prediction could not be completed. "
                 "Please check the model and feature files."
@@ -364,3 +386,4 @@ st.caption(
     "These scores are from the model evaluation "
     "performed in Google Colab."
 )
+```
